@@ -40,7 +40,8 @@ omit = [
     "*/build_erd.py",
 ]
 parallel = true
-patch = ["subprocess"]
+# The generator works in other processes. Without "_exit", coverage loses what they ran and reports about 30%.
+patch = ["subprocess", "_exit"]
 
 [tool.coverage.report]
 show_missing = false
