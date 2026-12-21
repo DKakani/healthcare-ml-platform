@@ -32,4 +32,5 @@ A personal AWS project that takes healthcare data from raw files to clean tables
 - [Architecture](docs/03-architecture.md): client isolation, roles, decisions and trade-offs
 - [Redshift ERD](synthetic_datasets/ERD.md) and [table scripts](synthetic_datasets/redshift/)
 - [Agents](docs/07-agents.md): what each one does, why it is not plain automation, and what it cannot do ([picture](docs/diagrams/agents.png))
+- [Contributing](CONTRIBUTING.md): the checks every change must pass before it reaches `main`
 - [All docs](docs/README.md): scope, data design, use cases and roadmap

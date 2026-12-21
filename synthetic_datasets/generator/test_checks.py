@@ -1,20 +1,20 @@
 """Break the data on purpose and confirm the validator notices.  python -m generator.test_checks"""
 import sys
+from concurrent.futures import ProcessPoolExecutor
 import pandas as pd
 from .validate import load, rules, structure
 
 
-def main():
-    D = load("data/small")
-    base = rules(D, "2026-11-30")
-    assert not structure(D) and not any(base.values()), "start from a valid dataset"
+def broken(D):
+    """Copies of the dataset, each with one mistake, plus the untouched one under None."""
     day = pd.Timedelta(days=1)
     def edit(t, c, fn, where=None):
         df = D[t].copy()
         i = (df.index if where is None else df.index[where(df)])[:3]
         df.loc[i, c] = fn(df.loc[i, c])
         return {**D, t: df}
-    cases = {
+    return {
+        None: D,
         "claim points to a missing member": edit("claim", "member_id", lambda s: s + 10**12),
         "repeated visit id": {**D, "home_visit": pd.concat([D["home_visit"], D["home_visit"].iloc[:2]], ignore_index=True)},
         "empty required value": edit("claim", "submission_ts", lambda s: pd.NaT),
@@ -28,9 +28,23 @@ def main():
         "denial code removed": edit("remittance_line", "carc_code", lambda s: None, lambda d: d.line_status == "DENIED"),
         "billed units raised": edit("claim_line", "units", lambda s: s + 2, lambda d: d.visit_id.notna()),
         "event after the as-of date": edit("lab_result", "resulted_ts", lambda s: s + 2000 * day)}
+
+
+def prepare():
+    global CASES
+    CASES = broken(load("data/small"))
+
+
+def problems(name):
+    return structure(CASES[name]) or [k for k, v in rules(CASES[name], "2026-11-30").items() if v]
+
+
+def main():
+    prepare()
+    with ProcessPoolExecutor(4, initializer=prepare) as ex: found = dict(zip(CASES, ex.map(problems, CASES)))
+    assert not found.pop(None), "start from a valid dataset"
     missed = 0
-    for name, d in cases.items():
-        hits = structure(d) or [k for k, v in rules(d, "2026-11-30").items() if v]
+    for name, hits in found.items():
         missed += not hits
         print(f"  {'caught' if hits else 'MISSED'}  {name}" + (f"  <- {hits[0]}" if hits else ""))
     print("RESULT    ", "PASSED" if not missed else f"{missed} MISSED")
