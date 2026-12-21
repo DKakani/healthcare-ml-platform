@@ -3,12 +3,20 @@
 ## S3 layout
 
 ```
-s3://<project>-landing/client=<id>/source=<system>/table=<name>/load_date=YYYY-MM-DD/
-s3://<project>-lake/bronze/<source>/<table>/
-s3://<project>-quarantine/client=<id>/source=<source>/table=<name>/load_date=YYYY-MM-DD/
+s3://<project>-client-<id>-<account>/
+  landing/source=<system>/table=<name>/load_date=YYYY-MM-DD/
+  landing/source=<system>/stream=<name>/event_date=YYYY-MM-DD/
+  bronze/<source>/<table>/
+  quarantine/source=<system>/table=<name>/load_date=YYYY-MM-DD/
+  athena-results/
+s3://<project>-shared-<account>/
+  reference/table=<name>/
+  scripts/
 ```
 
-Every bronze row also gets `_source_file`, `_load_id`, `_loaded_at` and `_row_hash`.
+The generated files are already split by client. Upload each folder to its own bucket: `data/small/landing/client=1/` goes to `landing/` in client 1's bucket, and `data/small/landing/reference/` goes to the shared bucket. Leave out `reference/table=client`: it lists every client, so it belongs in the client registry. Each client's `client` table gets only its own row.
+
+Bronze tables are in the client's Glue database, `client_<id>_bronze`. Every bronze row also gets `client_id` from the bucket it came from, plus `_source_file`, `_load_id`, `_loaded_at` and `_row_hash`.
 
 ## Keep the sources separate
 
@@ -19,6 +27,8 @@ The datasets describe different made-up people. Treat each as its own source sys
 They can share calendar dates, payer type, place of service, and procedure or diagnosis codes where the code systems match. Synthea mostly uses SNOMED codes while DenialIQ uses ICD-10 and CPT, so those need a mapping table.
 
 ## Redshift model
+
+Two layers are designed so far. The `silver` tables are in the [ERD](../synthetic_datasets/ERD.md) and [table scripts](../synthetic_datasets/redshift/), with one schema per client. The star schema below is the `gold` layer on top and has no script yet. It is also built per client.
 
 | Type | Tables |
 |---|---|
@@ -50,8 +60,8 @@ Split files by business date and drop one day at a time into landing. Then break
 | Stream | Source | Practises |
 |---|---|---|
 | EVV clock-in and clock-out | Generator | Joining two events, late and missing events |
-| Vital signs | Synthea `observations`, replayed at speed | Windows, thresholds, alerts |
-| Inventory movements | EHP `INVN`, replayed | Running balance, low-stock alerts |
+| Home blood pressure and oxygen readings | Generator (`remote_readings`) | Windows, thresholds, alerts |
+| Inventory movements | `inventory_daily`, replayed | Running balance, low-stock alerts |
 
 Each event has `event_id`, `event_time` and `sent_time`. De-duplicate on `event_id`, and use `event_time` with a watermark for late data.
 

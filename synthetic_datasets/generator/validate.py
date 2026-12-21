@@ -62,6 +62,18 @@ def rules(D, as_of):
         return same & (q[a].lt(q[b].shift()) if strict else q[a].le(q[b].shift()))
     death = ix("member", "death_date")
     late = lambda m, d: d.dt.normalize() > m.map(death)
+    # tenants: ids are issued in blocks per market, and a market belongs to one client
+    home = lambda s: (s.dropna().astype("int64") - 1) // 10**8
+    tenant = [t for t, d in TABLES.items() if d["domain"] != "reference" and t != "client"]
+    n = 0
+    for t in tenant:
+        for c in TABLES[t]["cols"]:
+            if c["fk"] and c["fk"][0] in tenant:
+                q = D[t][[TABLES[t]["pk"], c["name"]]].dropna()
+                n += int((home(q.iloc[:, 0]).to_numpy() != home(q.iloc[:, 1]).to_numpy()).sum())
+    R["record points to another client's record"] = n
+    rule("member and home facility belong to different clients", M.client_id != M.primary_facility_id.map(ix("facility", "client_id")))
+    rule("claim and member belong to different clients", C.client_id != C.member_id.map(ix("member", "client_id")))
     rule("member born after death", M.death_date < M.birth_date)
     rule("encounter after death", late(E.member_id, E.start_ts))
     rule("home visit after death", late(V.member_id, V.scheduled_start_ts))

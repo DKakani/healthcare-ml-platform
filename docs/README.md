@@ -7,6 +7,7 @@ A practice platform that takes raw synthetic healthcare data through S3, Glue an
 | [01-scope.md](01-scope.md) | What are we building, and what is out of scope? |
 | [02-datasets.md](02-datasets.md) | Which Kaggle datasets do we use, and what did testing show? |
 | [03-architecture.md](03-architecture.md) | How do the AWS pieces fit together, and why? |
+| [diagrams/platform_detail.png](diagrams/platform_detail.png) | Everything on one page: clients, resources, roles, decisions, tests |
 | [04-data-design.md](04-data-design.md) | S3 layout, cleaning rules, Redshift model, streaming and EVV design |
 | [05-use-cases.md](05-use-cases.md) | Which reports, ML models and agents can the data support? |
 | [06-roadmap.md](06-roadmap.md) | What do we build first, and when is each phase done? |
@@ -22,6 +23,7 @@ A practice platform that takes raw synthetic healthcare data through S3, Glue an
 | 4 | Datasets stay separate source systems; no invented patient matches between them | Proposed |
 | 5 | Kinesis rather than MSK for streaming | Proposed |
 | 6 | Bedrock AgentCore, not Bedrock Agents Classic | Proposed; Classic closed to new customers on 30 July 2026 |
+| 7 | Each client has its own S3 bucket, Glue database and Redshift schemas; code and reference data are shared | **Decided** ([design](03-architecture.md#client-isolation)) |
 
 ## Where the plan and the current scope differ
 
@@ -29,7 +31,7 @@ The original project plan and the scope request of 21 December 2026 disagree in 
 
 | Topic | Project plan | Scope request | These docs |
 |---|---|---|---|
-| Warehouse | Skip Redshift; use Athena on Iceberg | Load clean data to Redshift | Redshift Serverless. **Needs your decision** |
+| Warehouse | Skip Redshift; use Athena on Iceberg | Load clean data to Redshift | **Decided:** Redshift Serverless for silver and gold, Athena for bronze |
 | Transform | Mostly Athena SQL, one Glue job | Glue | Glue |
 | Data | Write your own generator | Find Kaggle datasets | Our own generator, with rates taken from Kaggle datasets ([mapping](02-datasets.md#fit-with-the-project-plan)) |
 | Governance | IAM per agent | Lake Formation and IAM | Both |

@@ -28,12 +28,16 @@ FORMATS = [
     {"sep": "|", "date": US, "ts": US_TS, "rename": {}, "sex": {}, "lower_status": False},
     {"sep": ",", "date": "%Y-%m-%d", "ts": "%Y-%m-%dT%H:%M:%SZ", "sex": {}, "lower_status": False,
      "rename": {"member_id": "patient_id", "birth_date": "dob", "service_code": "proc_cd", "billed_amount": "charge_amt", "primary_dx": "dx_1", "provider_id": "rendering_id"}},
-    {"sep": ",", "date": US, "ts": US_TS, "rename": {"payer_id": "insurance_id", "start_date": "eff_date", "end_date": "term_date"}, "sex": {"F": "2", "M": "1"}, "lower_status": True}]
+    {"sep": ",", "date": US, "ts": US_TS, "rename": {"payer_id": "insurance_id", "start_date": "eff_date", "end_date": "term_date"}, "sex": {"F": "2", "M": "1"}, "lower_status": True},
+    {"sep": "\t", "date": "%Y%m%d", "ts": "%Y%m%d%H%M%S", "sex": {}, "lower_status": True,
+     "rename": {"facility_id": "site_id", "worker_id": "caregiver_id", "claim_id": "claim_ref", "status": "state_cd"}},
+    {"sep": ";", "date": "%d-%b-%Y", "ts": "%d-%b-%Y %H:%M:%S", "sex": {"F": "Female", "M": "Male"}, "lower_status": False,
+     "rename": {"member_id": "client_member_no", "units": "qty", "paid_amount": "amt_paid", "auth_id": "authorization_ref"}}]
 STATUS = {"status", "claim_status", "line_status"}
 NEW_NAME = {"appointment_ts": "appt_datetime"}   # client 1 renames this column without notice in the last week
 
 
-def fmt_for(client): return FORMATS[(client - 1) % 4]
+def fmt_for(client): return FORMATS[(client - 1) % len(FORMATS)]
 
 
 def as_text(df, table, f):

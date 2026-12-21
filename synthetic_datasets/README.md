@@ -4,9 +4,9 @@ One connected dataset for the whole project: 43 tables and 100 relationships cov
 
 | Size | Members | Rows | Time to build | Status |
 |---|---|---|---|---|
-| `small` | 2,000 | 551,745 | 6 seconds | Built in `data/small` as CSV; all checks pass |
-| `medium` | 50,000 | 12.4 million | 27 seconds | Tested; all checks pass; not kept |
-| `large` | 1,000,000 | about 233 million | not run | Estimated from one market; expect several GB |
+| `small` | 3,000 across 6 clients | 829,609 | 6 seconds | Built in `data/small` as CSV; all checks pass |
+| `medium` | 50,000 across 8 clients | 12.4 million | 27 seconds | Tested; all checks pass; not kept |
+| `large` | 1,000,000 across 8 clients | about 233 million | not run | Estimated from one market; expect several GB |
 
 ## Commands
 
@@ -20,6 +20,7 @@ python -m venv .venv
 .venv\Scripts\python -m generator.check_landing --data data/small
 .venv\Scripts\python -m generator.test_checks                   # breaks data on purpose; the checks must notice
 .venv\Scripts\python -m generator.build_docs                    # rewrites the dictionary and Redshift tables
+.venv\Scripts\python -m generator.build_erd                     # rewrites the ERD; run it after build_docs
 ```
 
 The same seed always gives the same data. Generating again replaces the target folder. Sizes, dates and seed are in `scales.json`.
@@ -43,14 +44,15 @@ landing/client=2/source=evv/stream=evv_clock_events/event_date=2026-11-17/  JSON
 
 There is one history file per table, then 14 daily loads. A changed record is sent again as it looked that day, so a claim can arrive as PENDING and later as PAID.
 
-**Client differences:** client 2 uses US dates and `|` separators. Client 3 renames columns (`patient_id`, `dob`, `charge_amt`). Client 4 uses other column names, codes sex as 1 and 2, and sends local lab names without the standard code.
+**Client differences:** client 2 uses US dates and `|` separators. Client 3 renames columns (`patient_id`, `dob`, `charge_amt`). Client 4 uses other column names, codes sex as 1 and 2, and sends local lab names without the standard code. Client 5 uses tabs, dates like `20240108`, and names such as `caregiver_id`. Client 6 uses `;`, dates like `09-Jan-2024`, and names such as `client_member_no`. `answer_key/client_formats.json` has the full list.
 
 **Planted faults:** repeated rows, a repeated upload, a column renamed without notice, a file cut in half and sent again, a late file, missing values, lab results in the wrong unit, `-999` placeholders, broken encounter links, impossible values, and late, repeated or lost stream events.
 
 ## Files
 
 - [DATA_DICTIONARY.md](DATA_DICTIONARY.md): every column, with relationship diagrams
-- [redshift_silver.sql](redshift_silver.sql): Redshift tables. Not yet run on Redshift
+- [ERD.md](ERD.md): diagrams of the Redshift tables
+- [redshift/](redshift/): table scripts. Run `shared.sql`, then `client_1.sql` to `client_6.sql`, then `access.sql`. Not yet run on Redshift
 - `generator/schema.py`: the single definition that both files are built from
 
 ## Why the parts fit together
@@ -62,6 +64,12 @@ One simulation creates everything, so each event has a cause:
 - Coverage can end and be reported weeks later, so a claim that looked fine when sent is denied.
 - Devices wear for one to five weeks before failing, and error counts rise during that time.
 - Supplies are used by visits and encounters. Stock, reorders and shortages follow from that.
+
+### Clients
+
+Each client has its own state, facilities, providers, workers, members and claims. No record points to another client's data, and the validator checks this. Payers, codes, items and vendors are shared. Clients also differ in how fast and how accurately they bill, so their denial rates vary.
+
+Clients in the small set are the same size. Real clients would not be.
 
 ### Denial rules
 

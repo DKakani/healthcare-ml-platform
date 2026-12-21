@@ -4,6 +4,8 @@ Generated from `generator/schema.py` by `python -m generator.build_docs`. Do not
 
 43 tables, 353 columns, 100 relationships. Row counts are for the small dataset.
 
+These are the columns in the files. In Redshift each client has its own schema, and every client-owned table also has `client_id`, filled in by default.
+
 ## Reference
 
 ```mermaid
@@ -164,7 +166,7 @@ erDiagram
 
 ### client
 
-Tenant: a provider organization using the platform. 4 rows. Source in landing: `reference`.
+Tenant: a provider organization using the platform. 6 rows. Source in landing: `reference`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -174,7 +176,7 @@ Tenant: a provider organization using the platform. 4 rows. Source in landing: `
 
 ### facility
 
-Hospitals, clinics and home health branches. 16 rows. Source in landing: `emr`.
+Hospitals, clinics and home health branches. 24 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -192,7 +194,7 @@ Hospitals, clinics and home health branches. 16 rows. Source in landing: `emr`.
 
 ### provider
 
-Physicians and advanced practitioners. 48 rows. Source in landing: `emr`.
+Physicians and advanced practitioners. 72 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -207,7 +209,7 @@ Physicians and advanced practitioners. 48 rows. Source in landing: `emr`.
 
 ### worker
 
-Home health field staff. 39 rows. Source in landing: `evv`.
+Home health field staff. 62 rows. Source in landing: `evv`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -223,7 +225,7 @@ Home health field staff. 39 rows. Source in landing: `evv`.
 
 ### worker_credential
 
-Licences and certificates, one row per renewal. 118 rows. Source in landing: `evv`.
+Licences and certificates, one row per renewal. 181 rows. Source in landing: `evv`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -249,7 +251,7 @@ erDiagram
 
 ### member
 
-Patients. Identity fields are invented and use reserved ranges. 2,000 rows. Source in landing: `emr`.
+Patients. Identity fields are invented and use reserved ranges. 3,000 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -278,7 +280,7 @@ Patients. Identity fields are invented and use reserved ranges. 2,000 rows. Sour
 
 ### eligibility
 
-Coverage periods with what was known and when. 6,094 rows. Source in landing: `payer`.
+Coverage periods with what was known and when. 9,209 rows. Source in landing: `payer`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -297,7 +299,7 @@ Coverage periods with what was known and when. 6,094 rows. Source in landing: `p
 
 ### member_condition
 
-Long-term conditions. 3,561 rows. Source in landing: `emr`.
+Long-term conditions. 5,330 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -331,7 +333,7 @@ erDiagram
 
 ### appointment
 
-Clinic bookings, including future ones. 15,925 rows. Source in landing: `emr`.
+Clinic bookings, including future ones. 23,722 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -347,7 +349,7 @@ Clinic bookings, including future ones. 15,925 rows. Source in landing: `emr`.
 
 ### encounter
 
-Care that took place. 15,716 rows. Source in landing: `emr`.
+Care that took place. 23,496 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -364,7 +366,7 @@ Care that took place. 15,716 rows. Source in landing: `emr`.
 
 ### encounter_diagnosis
 
-All diagnoses for an encounter. 32,450 rows. Source in landing: `emr`.
+All diagnoses for an encounter. 48,138 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -375,7 +377,7 @@ All diagnoses for an encounter. 32,450 rows. Source in landing: `emr`.
 
 ### encounter_service
 
-Services performed. Each becomes a claim line if billable. 32,618 rows. Source in landing: `emr`.
+Services performed. Each becomes a claim line if billable. 48,654 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -386,7 +388,7 @@ Services performed. Each becomes a claim line if billable. 32,618 rows. Source i
 
 ### vital_sign
 
-Vitals taken at an encounter. 13,804 rows. Source in landing: `emr`.
+Vitals taken at an encounter. 20,636 rows. Source in landing: `emr`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -403,7 +405,7 @@ Vitals taken at an encounter. 13,804 rows. Source in landing: `emr`.
 
 ### lab_result
 
-Lab results in standard units. 51,526 rows. Source in landing: `lab`.
+Lab results in standard units. 76,723 rows. Source in landing: `lab`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -445,7 +447,7 @@ erDiagram
 
 ### care_episode
 
-A course of home care. 711 rows. Source in landing: `evv`.
+A course of home care. 1,029 rows. Source in landing: `evv`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -463,7 +465,7 @@ A course of home care. 711 rows. Source in landing: `evv`.
 
 ### prior_authorization
 
-Authorization requests and decisions. 1,164 rows. Source in landing: `payer`.
+Authorization requests and decisions. 1,701 rows. Source in landing: `payer`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -484,7 +486,7 @@ Authorization requests and decisions. 1,164 rows. Source in landing: `payer`.
 
 ### home_visit
 
-Scheduled home visits. 24,529 rows. Source in landing: `evv`.
+Scheduled home visits. 38,257 rows. Source in landing: `evv`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -502,7 +504,7 @@ Scheduled home visits. 24,529 rows. Source in landing: `evv`.
 
 ### evv_visit
 
-Electronic visit verification: the six Cures Act elements plus audit fields. 22,620 rows. Source in landing: `evv`.
+Electronic visit verification: the six Cures Act elements plus audit fields. 35,306 rows. Source in landing: `evv`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -540,7 +542,7 @@ erDiagram
 
 ### device
 
-Individual devices. 137 rows. Source in landing: `assets`.
+Individual devices. 202 rows. Source in landing: `assets`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -554,7 +556,7 @@ Individual devices. 137 rows. Source in landing: `assets`.
 
 ### device_assignment
 
-Home equipment lent to a member. 205 rows. Source in landing: `assets`.
+Home equipment lent to a member. 316 rows. Source in landing: `assets`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -567,7 +569,7 @@ Home equipment lent to a member. 205 rows. Source in landing: `assets`.
 
 ### device_usage_weekly
 
-Weekly device telemetry summary. 19,143 rows. Source in landing: `assets`.
+Weekly device telemetry summary. 28,493 rows. Source in landing: `assets`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -580,7 +582,7 @@ Weekly device telemetry summary. 19,143 rows. Source in landing: `assets`.
 
 ### device_maintenance
 
-Planned service and repairs. 477 rows. Source in landing: `assets`.
+Planned service and repairs. 688 rows. Source in landing: `assets`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -594,7 +596,7 @@ Planned service and repairs. 477 rows. Source in landing: `assets`.
 
 ### remote_reading
 
-Home blood pressure and oxygen readings. 16,076 rows. Source in landing: `iot`.
+Home blood pressure and oxygen readings. 24,692 rows. Source in landing: `iot`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -641,7 +643,7 @@ erDiagram
 
 ### claim
 
-Claims sent to payers. 21,919 rows. Source in landing: `clearinghouse`.
+Claims sent to payers. 33,048 rows. Source in landing: `clearinghouse`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -669,7 +671,7 @@ Claims sent to payers. 21,919 rows. Source in landing: `clearinghouse`.
 
 ### claim_line
 
-Services on a claim. 55,528 rows. Source in landing: `clearinghouse`.
+Services on a claim. 84,003 rows. Source in landing: `clearinghouse`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -687,7 +689,7 @@ Services on a claim. 55,528 rows. Source in landing: `clearinghouse`.
 
 ### remittance
 
-Payment batches from payers (835 style). 4,482 rows. Source in landing: `payer`.
+Payment batches from payers (835 style). 6,703 rows. Source in landing: `payer`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -701,7 +703,7 @@ Payment batches from payers (835 style). 4,482 rows. Source in landing: `payer`.
 
 ### remittance_line
 
-Payer decision for each claim line. 54,147 rows. Source in landing: `payer`.
+Payer decision for each claim line. 81,987 rows. Source in landing: `payer`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -720,7 +722,7 @@ Payer decision for each claim line. 54,147 rows. Source in landing: `payer`.
 
 ### patient_statement
 
-Bills sent to patients. 11,778 rows. Source in landing: `billing`.
+Bills sent to patients. 17,203 rows. Source in landing: `billing`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -733,7 +735,7 @@ Bills sent to patients. 11,778 rows. Source in landing: `billing`.
 
 ### patient_payment
 
-Payments from patients. 9,337 rows. Source in landing: `billing`.
+Payments from patients. 13,575 rows. Source in landing: `billing`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -760,7 +762,7 @@ erDiagram
 
 ### supply_usage
 
-Supplies used at a visit or encounter. 30,872 rows. Source in landing: `erp`.
+Supplies used at a visit or encounter. 46,567 rows. Source in landing: `erp`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -774,7 +776,7 @@ Supplies used at a visit or encounter. 30,872 rows. Source in landing: `erp`.
 
 ### purchase_order
 
-Orders to suppliers. 1,532 rows. Source in landing: `erp`.
+Orders to suppliers. 2,297 rows. Source in landing: `erp`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|
@@ -792,7 +794,7 @@ Orders to suppliers. 1,532 rows. Source in landing: `erp`.
 
 ### inventory_daily
 
-Daily stock balance per facility and item. 102,240 rows. Source in landing: `erp`.
+Daily stock balance per facility and item. 153,360 rows. Source in landing: `erp`.
 
 | Column | Type | Empty allowed | Points to | Meaning |
 |---|---|---|---|---|

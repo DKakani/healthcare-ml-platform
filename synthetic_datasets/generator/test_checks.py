@@ -23,6 +23,7 @@ def main():
         "encounter moved after death": edit("encounter", "start_ts", lambda s: s + 900 * day, lambda d: d.member_id.isin(D["member"].dropna(subset="death_date").member_id)),
         "visit given to another worker": edit("home_visit", "worker_id", lambda s: s + 1, lambda d: d.status == "COMPLETED"),
         "coverage stretched into the next year": edit("eligibility", "end_date", lambda s: s + 400 * day, lambda d: d.coverage_order == "PRIMARY"),
+        "lab result given to another client's member": edit("lab_result", "member_id", lambda s: (s + 10**8).where((s + 10**8).isin(D["member"].member_id), s - 10**8)),
         "stock count changed": edit("inventory_daily", "closing_quantity", lambda s: s + 5),
         "denial code removed": edit("remittance_line", "carc_code", lambda s: None, lambda d: d.line_status == "DENIED"),
         "billed units raised": edit("claim_line", "units", lambda s: s + 2, lambda d: d.visit_id.notna()),
