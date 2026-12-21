@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directories: ["/", "/synthetic_datasets"]
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7} # time for a bad release to be noticed
+    commit-message: {prefix: "chore"}
+    groups:
+      python: {patterns: ["*"]}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7} # time for a bad release to be noticed
+    commit-message: {prefix: "chore"}
+    groups:
+      actions: {patterns: ["*"]}

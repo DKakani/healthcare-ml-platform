@@ -2,15 +2,16 @@
 
 | Phase | Build | Done when |
 |---|---|---|
-| 0. Foundation | Budget alert, client registry, and a CDK stack per client: bucket, KMS key, Glue database, Athena workgroup, roles | Stacks deploy and delete cleanly |
+| 0. Foundation | Budget alert, client registry, and a CDK stack per client: bucket, KMS key, Glue database, Athena workgroup, roles | Stacks deploy and delete cleanly; CI runs `cdk synth` and a security scan of the stacks |
 | 1. Batch to bronze | `synthetic_datasets/data/small/landing` to S3, then Glue to Iceberg | Row counts match the files; loading twice adds no rows |
-| 2. Silver and gold | Star schema in Redshift, claims reports | Silver matches `data/small/clean` except for the faults in the answer key |
+| 2. Silver and gold | Star schema in Redshift, claims reports, denial work list | Silver matches `data/small/clean` except for the faults in the answer key; every denied line has a next step |
 | 3. Orchestration | Glue Workflow, contract check, quarantine | A broken file is held and the good ones still load |
+| 3b. First agent | Shared agent base, then triage ([design](07-agents.md#build-order)) | Triage meets its test targets; client 1's seven renamed files make one job; CI blocks a prompt or model change that lowers the score |
 | 4. Governance | Lake Formation tags and column filters, plus grants per client | Tests prove `analyst` cannot read PHI and one client's role is refused on another's bucket, database and schemas |
-| 5. Onboarding | Add clients 5 and 6 to a pipeline built with clients 1 to 4 | Both load with new registry entries and no code changes |
-| 6. EVV and streaming | Replay the JSON event files through Kinesis and Glue streaming | Duplicates removed, late events handled, injected faults measured |
-| 7. ML | Claim denial, then no-show and device failure, on the `medium` dataset | Results reproducible from a saved snapshot |
-| 8. Agents | Data assistant, then triage | Test questions pass; PHI requests are refused |
+| 5. Onboarding | Second agent, mapping, then add clients 5 and 6 to a pipeline built with clients 1 to 4 | Both load with new registry entries, drafted by the agent, and no code changes |
+| 6. EVV and streaming | Replay the JSON event files through Kinesis and Glue streaming; EVV review list | Duplicates removed, late events handled, injected faults measured; every unverified visit is listed once |
+| 7. ML | Claim denial, then no-show and device failure, on the `medium` dataset; leakage tests and an automated validation report | Results reproducible from a saved snapshot; a deliberately leaky feature fails; CI blocks a model that scores worse than the current one |
+| 8. Third agent | Data assistant | Test questions pass; PHI requests are refused |
 
 Phases 0 to 4 use only the `small` dataset, which keeps cost low while the pattern is proven.
 

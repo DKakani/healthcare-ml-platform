@@ -36,12 +36,12 @@ flowchart LR
   SH --- S
   A --> ML[ML training]
   A -->|read-only, one client, no PHI| AG[Bedrock AgentCore agents]
-  Q -->|event| AG
+  Q -->|event, masked profile only| AG
   AG --> H{Human approves}
   H -->|yes| R
 ```
 
-An approved fix changes the client's registry entry, and the held file is then loaded again. Files in landing are never edited.
+An approved fix changes the client's registry entry in Git, and the held file is then loaded again. Files in landing are never edited. See [07-agents.md](07-agents.md) for the agents.
 
 ## Client isolation
 
@@ -143,7 +143,7 @@ All roles except the platform team exist once per client and reach only that cli
 | `phi_analyst` | All bronze columns | Read gold and PHI views | |
 | `data_scientist` | None | Read gold features | Write ML bucket |
 | `platform` | All clients, no PHI columns | Read every gold schema | The only role that crosses clients |
-| `agent_<name>` | None | Read gold, no PHI | Call only its own Lambda tools. The client comes from the session, never from the prompt |
+| `agent_<name>` | None directly. Triage and mapping get masked file profiles from a Lambda tool | Read gold, no PHI, only if the agent needs it | Call only its own Lambda tools. The client comes from the session, never from the prompt |
 
 Practise three Lake Formation features: LF-tags (`phi=true/false`, `domain=claims`), column filters on names, SSN and addresses, and row filters by facility within a client. IAM roles should not have direct S3 read on governed table paths, because that bypasses Lake Formation.
 

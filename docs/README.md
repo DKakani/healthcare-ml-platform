@@ -11,6 +11,8 @@ A practice platform that takes raw synthetic healthcare data through S3, Glue an
 | [04-data-design.md](04-data-design.md) | S3 layout, cleaning rules, Redshift model, streaming and EVV design |
 | [05-use-cases.md](05-use-cases.md) | Which reports, ML models and agents can the data support? |
 | [06-roadmap.md](06-roadmap.md) | What do we build first, and when is each phase done? |
+| [07-agents.md](07-agents.md) | Where is the work tedious, what needs an agent and what does not, and what does it cost? |
+| [diagrams/agents.png](diagrams/agents.png) | The three agents and the automated work on one page |
 | [../synthetic_datasets/README.md](../synthetic_datasets/README.md) | **The dataset we build on**: how to generate, check and use it |
 
 ## Decisions so far
@@ -24,6 +26,9 @@ A practice platform that takes raw synthetic healthcare data through S3, Glue an
 | 5 | Kinesis rather than MSK for streaming | Proposed |
 | 6 | Bedrock AgentCore, not Bedrock Agents Classic | Proposed; Classic closed to new customers on 30 July 2026 |
 | 7 | Each client has its own S3 bucket, Glue database and Redshift schemas; code and reference data are shared | **Decided** ([design](03-architecture.md#client-isolation)) |
+| 8 | Triage is the first agent, straight after the quarantine step works | **Decided** ([design](07-agents.md)) |
+| 9 | The client registry is kept in Git, so a merged pull request is the approval for a mapping change | Proposed |
+| 10 | Three agents: triage, mapping and data assistant. Denials, EVV and validation start as automation | **Decided** ([reasons](07-agents.md#why-an-agent-and-not-automation)) |
 
 ## Where the plan and the current scope differ
 
@@ -35,6 +40,7 @@ The original project plan and the scope request of 21 December 2026 disagree in 
 | Transform | Mostly Athena SQL, one Glue job | Glue | Glue |
 | Data | Write your own generator | Find Kaggle datasets | Our own generator, with rates taken from Kaggle datasets ([mapping](02-datasets.md#fit-with-the-project-plan)) |
 | Governance | IAM per agent | Lake Formation and IAM | Both |
+| Agents | Triage, mapping, feature, validation | Bedrock agents, not named | Triage, mapping, data assistant |
 | Streaming | Not included | Batch and streaming | Included, late in the roadmap |
 | Infrastructure | CDK (Python) | Not stated | CDK, from the plan |
 

@@ -9,7 +9,6 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import pandas as pd
-from .generate import SCALES
 from .landing import NEW_NAME, SOURCE, as_text, fmt_for
 from .schema import TABLES
 from .validate import load
@@ -62,7 +61,6 @@ def check(a):
                 if (t, k, c) in known: found.add((t, k, c))
                 else: bad.append(f"{t}.{c} row {k}: unexplained difference")
     early = Counter()
-    orphan = set(cells[cells.fault_type == "orphan_key"].row_id)
     for t in arrive:
         for c in TABLES[t]["cols"]:
             if c["fk"] and c["fk"][0] in arrive and c["fk"][0] != t:

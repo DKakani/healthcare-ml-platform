@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # Children that appear at most once per parent. The validator checks the last two; the first follows from how appointments work.
 ONE_TO_ONE = {("encounter", "appointment_id"), ("evv_visit", "visit_id"), ("remittance_line", "claim_line_id")}
-SUBJECTS = {  # diagram title -> tables shown with every column
+_SUBJECTS = {  # diagram title -> tables shown with every column
     "Reference data": "payer plan payer_service_rule fee_schedule service_code diagnosis_code denial_code lab_test",
     "Organization and staff": "client facility provider worker worker_credential",
     "Members and eligibility": "member eligibility member_condition",
@@ -14,7 +14,7 @@ SUBJECTS = {  # diagram title -> tables shown with every column
     "Claims and payments": "claim claim_line remittance remittance_line patient_statement patient_payment",
     "Devices": "device_model device device_assignment device_usage_weekly device_maintenance remote_reading",
     "Inventory": "vendor item supply_usage purchase_order inventory_daily"}
-SUBJECTS = {k: v.split() for k, v in SUBJECTS.items()}
+SUBJECTS = {k: v.split() for k, v in _SUBJECTS.items()}
 # The overview shows the main flow only: (child, foreign key)
 OVERVIEW = [("facility", "client_id"), ("provider", "facility_id"), ("worker", "facility_id"), ("member", "primary_provider_id"), ("eligibility", "member_id"),
             ("appointment", "member_id"), ("encounter", "appointment_id"), ("encounter", "member_id"), ("encounter_service", "encounter_id"), ("lab_result", "encounter_id"),

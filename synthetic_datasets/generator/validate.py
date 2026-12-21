@@ -10,7 +10,6 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from .reference import CAL
 from .schema import TABLES
 
 
@@ -173,9 +172,7 @@ def realism(D):
     age = (pd.Timestamp("2024-01-01") - D["member"].birth_date).dt.days / 365.25
     dm = D["member_condition"][D["member_condition"].icd10_code == "E11.9"].member_id
     lab = D["lab_result"][D["lab_result"].loinc_code == "4548-4"]
-    q = C[C.frequency_code == "1"]
     billed = L.visit_id.dropna().nunique()
-    prov = o.merge(L[["claim_line_id", "service_code"]], on="claim_line_id")
     return {
         "no-show rate": (*f(past.status == "NO_SHOW"), .14, .25), "no-show rate, same day": (*f(past[lead == 0].status == "NO_SHOW"), .02, .09), "no-show rate, over 14 days": (*f(past[lead > 14].status == "NO_SHOW"), .20, .38),
         "claim lines denied first time": (*f(o.line_status == "DENIED"), .05, .16),
@@ -285,7 +282,8 @@ def main():
     print("REALISM    measured | expected range")
     real = {}
     for k in res[0][2]:
-        n, d, lo, hi = sum(r[2][k][0] for r in res), sum(r[2][k][1] for r in res), *res[0][2][k][2:]
+        n, d = sum(r[2][k][0] for r in res), sum(r[2][k][1] for r in res)
+        lo, hi = res[0][2][k][2:]
         v = n / max(d, 1)
         real[k] = v
         ok = lo <= v <= hi

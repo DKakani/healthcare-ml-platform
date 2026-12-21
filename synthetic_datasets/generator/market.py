@@ -640,7 +640,7 @@ class Market:
 
     # ---------------------------------------------------------------- devices
     def dme_plan(self):
-        r, n, H = self.rng, self.n, self.has
+        r, H = self.rng, self.has
         parts = []
         for svc, who, p in (("E1390", H[:, 4], .30), ("99454", (H[:, 0] | H[:, 3]) & ~self.child, .13), ("K0001", H[:, 13] | H[:, 17] | H[:, 9], .11), ("E0260", self.senior & (self.z > .6), .11)):
             m = np.flatnonzero(who & self.hit(np.clip(p * np.exp(.35 * self.z), 0, .8)))
@@ -920,7 +920,7 @@ class Market:
         self.key["duplicate_claim"] = {"claim_id": self.ref(np.flatnonzero(C["force"] == CI["18"]))}
 
     def statements(self):
-        r, x, s = self.rng, self.x, self.svc
+        x, s = self.x, self.svc
         due, d, m = self.due
         i = np.flatnonzero(due > 0)
         charge = np.bincount(s["e"], S_BASE[s["s"]] * s["units"], len(x["m"]))

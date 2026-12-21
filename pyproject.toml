@@ -1,0 +1,47 @@
+# Settings for the checks in .github/workflows. The reasons are in CONTRIBUTING.md.
+[tool.ruff]
+target-version = "py315"
+line-length = 120
+extend-exclude = ["data", "sources"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"] # S finds risky code, the same rules as bandit
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Written before these checks, in a compact style. Real problems (F, B, S) are still reported.
+"synthetic_datasets/generator/*" = ["E401", "E701", "E702", "E731", "E741", "I001", "B905", "B007", "UP034", "S101"]
+"synthetic_datasets/generator/market.py" = ["E401", "E701", "E702", "E731", "E741", "F403", "F405"]
+"synthetic_datasets/generator/build_seeds.py" = ["S310"] # downloads from one fixed https address
+"docs/diagrams/*" = ["E401", "E701", "E702", "E731", "E741", "I001", "B905", "S603"]
+"**/tests/*" = ["S101", "S603"]
+"tools/*" = ["S603", "S607"] # they call git with fixed arguments
+
+[tool.ruff.format]
+exclude = ["synthetic_datasets/generator/*", "docs/diagrams/*"]
+
+[tool.mypy]
+python_version = "3.15"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.pytest]
+testpaths = ["synthetic_datasets/tests", "tools/tests"]
+pythonpath = ["synthetic_datasets", "tools"]
+addopts = ["--strict-markers"]
+
+[tool.coverage.run]
+source = ["synthetic_datasets/generator", "tools"]
+omit = [
+    "*/tests/*",
+    "*/test_checks.py", # a test itself
+    "*/build_seeds.py", # downloads from Kaggle, so the tests do not run it
+    "*/build_docs.py",  # these two are tested by comparing everything they write
+    "*/build_erd.py",
+]
+parallel = true
+# The generator works in other processes. Without "_exit", coverage loses what they ran and reports about 30%.
+patch = ["subprocess", "_exit"]
+
+[tool.coverage.report]
+show_missing = false

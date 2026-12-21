@@ -30,11 +30,6 @@ Rules for every model: use only what was known at prediction time, split by date
 
 The normal pipeline has no AI in it. Agents handle exceptions and questions, and a person approves any change.
 
-| # | Agent | Trigger | Lambda tools | Approval |
-|---|---|---|---|---|
-| 1 | Data assistant: answers questions in SQL | A person asks | List gold tables, run read-only SQL | Not needed; queries are logged |
-| 2 | Triage: explains why a file was held | File quarantined | Read sample, compare schema, read load history | Needed to release a file |
-| 3 | Denial helper: explains a denial and drafts next steps | Claim denied | Get claim, get payer rule | Needed before any action |
-| 4 | EVV exception helper: suggests a fix for a bad visit | EVV rule fails | Get schedule, visit and authorization | Needed |
+There are three agents, built in this order: triage, mapping and data assistant. Denials, EVV exceptions and model validation use automation instead, because rules do the job at lower cost and risk. The reasons, costs, permissions and tests are in [07-agents.md](07-agents.md).
 
-Start with the data assistant: it is read-only and tests the permission model. Each agent gets its own IAM role, a limit on steps and cost, and a row per run in an audit table. Text inside data files is treated as data, never as instructions.
+![Three agents and four automated jobs: what starts each, how it helps and who approves](diagrams/agents.png)
