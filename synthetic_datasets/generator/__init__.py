@@ -1,0 +1,1 @@
+"""Synthetic healthcare ecosystem generator."""

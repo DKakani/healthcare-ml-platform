@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+# downloaded files; build_seeds fetches them again
+sources/
+# rebuilt exactly by the same seed
+data/
